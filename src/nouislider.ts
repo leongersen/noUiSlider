@@ -1591,6 +1591,8 @@ function scope(target: TargetElement, options: ParsedOptions, originalOptions: O
     function aria(): void {
         removeEvent("update" + INTERNAL_EVENT_NS.aria);
         bindEvent("update" + INTERNAL_EVENT_NS.aria, function (values, handleNumber, unencoded, tap, positions) {
+            const decimals = Math.max(1, scope_Spectrum.countStepDecimals());
+
             // Update Aria Values for all handles, as a change in one changes min and max values for the next.
             scope_HandleNumbers.forEach(function (index) {
                 const handle = scope_Handles[index];
@@ -1604,9 +1606,9 @@ function scope(target: TargetElement, options: ParsedOptions, originalOptions: O
                 const text = String(options.ariaFormat.to(unencoded[index]));
 
                 // Map to slider range values
-                min = <string>scope_Spectrum.fromStepping(min).toFixed(1);
-                max = <string>scope_Spectrum.fromStepping(max).toFixed(1);
-                now = <string>scope_Spectrum.fromStepping(now).toFixed(1);
+                min = <string>scope_Spectrum.fromStepping(min).toFixed(decimals);
+                max = <string>scope_Spectrum.fromStepping(max).toFixed(decimals);
+                now = <string>scope_Spectrum.fromStepping(now).toFixed(decimals);
 
                 handle.children[0].setAttribute("aria-valuemin", min);
                 handle.children[0].setAttribute("aria-valuemax", max);

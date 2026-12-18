@@ -41,3 +41,20 @@ QUnit.test("Aria", function (assert) {
     assert.equal(handle1.getAttribute('aria-valuetext'), '150', 'Handle1 txt');
 
 });
+
+QUnit.test("Aria values preserve fractional steps", function (assert) {
+    var slider = document.createElement('div');
+    document.getElementById('qunit-fixture').appendChild(slider);
+    noUiSlider.create(slider, {
+        start: 0.02,
+        step: 0.01,
+        range: { min: 0.01, max: 0.09 }
+    });
+    var handle = slider.querySelector('[data-handle="0"]');
+    assert.equal(handle.getAttribute('aria-valuemin'), '0.01');
+    assert.equal(handle.getAttribute('aria-valuemax'), '0.09');
+    assert.equal(handle.getAttribute('aria-valuenow'), '0.02');
+    slider.noUiSlider.set(0.03);
+    assert.equal(handle.getAttribute('aria-valuenow'), '0.03');
+    slider.noUiSlider.destroy();
+});
