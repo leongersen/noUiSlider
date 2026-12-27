@@ -2324,7 +2324,7 @@ function scope(target: TargetElement, options: ParsedOptions, originalOptions: O
 
         if (isUp || isDown) {
             const direction = isDown ? 0 : 1;
-            const steps = getNextStepsForHandle(handleNumber);
+            const steps = getNextStepsForHandle(handleNumber, false);
             let step = steps[direction];
 
             // At the edge of a slider, do nothing
@@ -2929,7 +2929,7 @@ function scope(target: TargetElement, options: ParsedOptions, originalOptions: O
         delete scope_Target.noUiSlider;
     }
 
-    function getNextStepsForHandle(handleNumber: number): NextStepsForHandle {
+    function getNextStepsForHandle(handleNumber: number, round: boolean): NextStepsForHandle {
         const location = scope_Locations[handleNumber];
         const nearbySteps = scope_Spectrum.getNearbySteps(location);
         const value: number = scope_Values[handleNumber];
@@ -2974,12 +2974,12 @@ function scope(target: TargetElement, options: ParsedOptions, originalOptions: O
         // As per #391, the comparison for the decrement step can have some rounding issues.
         const stepDecimals = scope_Spectrum.countStepDecimals();
 
-        // Round per #391
-        if (increment !== null && increment !== false) {
+        // Round public .steps() output per #391, but retain exact distances for keyboard movement.
+        if (round && increment !== null && increment !== false) {
             increment = Number(increment.toFixed(stepDecimals));
         }
 
-        if (decrement !== null && decrement !== false) {
+        if (round && decrement !== null && decrement !== false) {
             decrement = Number(decrement.toFixed(stepDecimals));
         }
 
@@ -2988,7 +2988,7 @@ function scope(target: TargetElement, options: ParsedOptions, originalOptions: O
 
     // Get the current step size for the slider.
     function getNextSteps(): NextStepsForHandle[] {
-        return scope_HandleNumbers.map(getNextStepsForHandle);
+        return scope_HandleNumbers.map((handleNumber) => getNextStepsForHandle(handleNumber, true));
     }
 
     // Updatable: margin, limit, padding, step, range, animate, snap
