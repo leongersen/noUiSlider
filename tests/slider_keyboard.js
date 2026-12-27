@@ -139,3 +139,31 @@ QUnit.test("Keyboard support", function (assert) {
     pageUp(handle0);
     assert.deepEqual(slider.noUiSlider.get(), '5.00');
 });
+
+QUnit.test("Keyboard reaches non-step range boundaries without rounding away from them", function (assert) {
+    [
+        { min: 1, max: 100, step: 40, direction: 'ltr', orientation: 'horizontal', down: 'ArrowLeft', up: 'ArrowRight' },
+        { min: 1, max: 100, step: 40, direction: 'rtl', orientation: 'horizontal', down: 'ArrowRight', up: 'ArrowLeft' },
+        { min: 1, max: 100, step: 40, direction: 'ltr', orientation: 'vertical', down: 'ArrowUp', up: 'ArrowDown' },
+        { min: 1, max: 100, step: 40, direction: 'rtl', orientation: 'vertical', down: 'ArrowDown', up: 'ArrowUp' },
+        { min: 0.01, max: 1, step: 0.4, direction: 'ltr', orientation: 'horizontal', down: 'ArrowLeft', up: 'ArrowRight' },
+        { min: -99, max: 0, step: 40, direction: 'ltr', orientation: 'horizontal', down: 'ArrowLeft', up: 'ArrowRight' }
+    ].forEach(function (options) {
+        document.getElementById('qunit-fixture').innerHTML = '<div class="slider"></div>';
+        var slider = document.getElementById('qunit-fixture').querySelector('.slider');
+        noUiSlider.create(slider, {
+            start: options.max,
+            step: options.step,
+            range: { min: options.min, max: options.max },
+            direction: options.direction,
+            orientation: options.orientation
+        });
+        var handle = slider.querySelector('.noUi-handle');
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key: options.down }));
+        assert.ok(slider.noUiSlider.get(true) < options.max, 'moves away from the maximum');
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key: options.up }));
+        assert.equal(slider.noUiSlider.get(true), options.max, 'returns to the exact maximum');
+        assert.equal(slider.noUiSlider.getPositions()[0], 100, 'reaches the end of the track');
+        slider.noUiSlider.destroy();
+    });
+});
